@@ -34,7 +34,7 @@ pip install -r requirements.txt
 ### 2. Data
 
 - **nuScenes:** download from [nuscenes.org](https://www.nuscenes.org/download). A free account is needed. `v1.0-mini` (10 scenes, about 3.5 GB) is enough to try the pipeline. Extract it to `data/nuscenes/`.
-- **nuScenes-MQA:** download the annotations linked from [turingmotors/NuScenes-MQA](https://gh.ali360.cloudns.ch/turingmotors/NuScenes-MQA) and put `df_train_mqa.csv` in `data/nuscenes-mqa/`.
+- **nuScenes-MQA:** download the annotations linked from [turingmotors/NuScenes-MQA](https://github.com/turingmotors/NuScenes-MQA) and put `df_train_mqa.csv` in `data/nuscenes-mqa/`.
 
 ```
 data/
