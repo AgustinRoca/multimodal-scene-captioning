@@ -1,4 +1,5 @@
 .env
 __pycache__/
 captioning_env
-.DS_Store.venv/
+.DS_Store
+.venv/
