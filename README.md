@@ -2,7 +2,7 @@
 
 An agentic pipeline that writes semantic captions for nuScenes driving scenes from camera, LiDAR and annotation inputs, and evaluates them on nuScenes-MQA question answering. The design is inspired by AgentInstruct (Mitra et al., 2024).
 
-**Demo:** `docs/index.html` walks through three scenes layer by layer. It shows the sensor inputs, every agent's output and the final caption.
+**Demo:** [agustinroca.github.io/multimodal-scene-captioning](https://agustinroca.github.io/multimodal-scene-captioning/) (source in `docs/`) walks through three scenes layer by layer. It shows the sensor inputs, every agent's output and the final caption.
 
 **Status:** finished project (December 2025).
 
