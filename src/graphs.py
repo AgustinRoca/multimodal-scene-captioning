@@ -116,7 +116,7 @@ class MQAResultsVisualizer:
         total = len(df)
         accuracy = correct / total if total > 0 else 0
         
-        print(f"\nAgentic Pipeline:")
+        print("\nAgentic Pipeline:")
         print(f"  Total Evaluations: {total}")
         print(f"  Correct: {correct}")
         print(f"  Incorrect: {total - correct}")
@@ -125,7 +125,7 @@ class MQAResultsVisualizer:
         
         if self.baseline_accuracy is not None:
             baseline_nan_count = self.baseline_df['predicted_answer'].isna().sum()
-            print(f"\nBaseline GPT-4o:")
+            print("\nBaseline GPT-4o:")
             print(f"  Total Evaluations: {len(self.baseline_df)}")
             print(f"  NaN/Missing Predictions: {baseline_nan_count} ({baseline_nan_count/len(self.baseline_df)*100:.1f}%)")
             print(f"  Overall Accuracy: {self.baseline_accuracy:.2%}")
@@ -271,7 +271,6 @@ class MQAResultsVisualizer:
         
         # Sort by accuracy
         configs = sorted(all_configs, key=lambda x: x[1], reverse=True)
-        config_names = [c[0] for c in configs]
         accuracies = [c[1] for c in configs]
         
         # Format config names: replace _ with space and capitalize (except for baseline)

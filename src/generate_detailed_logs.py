@@ -7,7 +7,6 @@ import os
 import json
 from pathlib import Path
 from datetime import datetime
-import numpy as np
 import cv2
 import pandas as pd
 from PIL import Image
@@ -53,7 +52,7 @@ def generate_detailed_logs(num_scenes=3):
     output_dir.mkdir(exist_ok=True)
     
     print(f"\n{'='*80}")
-    print(f"DETAILED PIPELINE LOGGING")
+    print("DETAILED PIPELINE LOGGING")
     print(f"{'='*80}\n")
     print(f"Output directory: {output_dir}")
     print(f"Processing {num_scenes} scenes with FULL configuration")
@@ -114,7 +113,7 @@ def generate_detailed_logs(num_scenes=3):
             
             # Input data summary
             f.write(f"\n{'='*80}\n")
-            f.write(f"INPUT DATA SUMMARY\n")
+            f.write("INPUT DATA SUMMARY\n")
             f.write(f"{'='*80}\n\n")
             f.write(f"Camera Images: {len(sample_data['images'])}\n")
             for cam_name in sample_data['camera_names']:
@@ -123,7 +122,7 @@ def generate_detailed_logs(num_scenes=3):
             f.write(f"Annotations: {len(sample_data['annotations'])}\n")
             
             # List all annotated objects
-            f.write(f"\nAnnotated Objects:\n")
+            f.write("\nAnnotated Objects:\n")
             for ann in sample_data['annotations']:
                 f.write(f"  - {ann['category_name']} at ({ann['translation'][0]:.1f}, {ann['translation'][1]:.1f}, {ann['translation'][2]:.1f})\n")
             
@@ -136,15 +135,15 @@ def generate_detailed_logs(num_scenes=3):
             )
             
             f.write(f"\n\n{'='*80}\n")
-            f.write(f"PIPELINE CONFIGURATION\n")
+            f.write("PIPELINE CONFIGURATION\n")
             f.write(f"{'='*80}\n\n")
-            f.write(f"Modality Configuration:\n")
+            f.write("Modality Configuration:\n")
             f.write(f"  - Cameras: {modality_config.use_cameras} (all {len(sample_data['images'])} cameras)\n")
             f.write(f"  - LiDAR: {modality_config.use_lidar}\n")
             f.write(f"  - Annotations: {modality_config.use_annotations}\n\n")
             
             # Save camera images
-            print(f"  Saving camera images...")
+            print("  Saving camera images...")
             for img_array, cam_name in zip(sample_data['images'], sample_data['camera_names']):
                 img = Image.fromarray(img_array)
                 img_path = scene_assets_dir / f"{cam_name}.jpg"
@@ -152,7 +151,7 @@ def generate_detailed_logs(num_scenes=3):
             f.write(f"  Camera images saved to: {scene_assets_dir.name}/\n")
             
             # Save annotations to CSV
-            print(f"  Saving annotations...")
+            print("  Saving annotations...")
             ann_data = []
             for ann in sample_data['annotations']:
                 ann_data.append({
@@ -185,13 +184,13 @@ def generate_detailed_logs(num_scenes=3):
             
             # Log Layer 1: Content Transformation
             f.write(f"\n{'='*80}\n")
-            f.write(f"LAYER 1: CONTENT TRANSFORMATION\n")
+            f.write("LAYER 1: CONTENT TRANSFORMATION\n")
             f.write(f"{'='*80}\n")
             
             layer1_outputs = results['pipeline_stages']['layer1_content_transformation']
             
             # Extract and save LiDAR BEV images if available
-            print(f"  Extracting LiDAR visualizations...")
+            print("  Extracting LiDAR visualizations...")
             for agent_output in layer1_outputs:
                 agent_name = agent_output.get('agent', 'Unknown Agent')
                 
@@ -220,7 +219,7 @@ def generate_detailed_logs(num_scenes=3):
                             cv2.imwrite(str(img_path), bev_img)
                         
                         f.write(f"  LiDAR BEV images saved to: {scene_assets_dir.name}/\n\n")
-                        print(f"  Saved LiDAR BEV visualizations")
+                        print("  Saved LiDAR BEV visualizations")
                     except Exception as e:
                         print(f"  Warning: Could not save LiDAR BEV images: {e}")
                         f.write(f"  LiDAR BEV images: Error saving - {e}\n\n")
@@ -229,7 +228,7 @@ def generate_detailed_logs(num_scenes=3):
             
             # Log Layer 2: Seed Features Generation
             f.write(f"\n{'='*80}\n")
-            f.write(f"LAYER 2: SEED FEATURES GENERATION\n")
+            f.write("LAYER 2: SEED FEATURES GENERATION\n")
             f.write(f"{'='*80}\n\n")
             
             seed_caption = results['pipeline_stages']['layer2_seed_caption']
@@ -237,7 +236,7 @@ def generate_detailed_logs(num_scenes=3):
             
             # Log Layer 3: Iterative Refinement
             f.write(f"\n{'='*80}\n")
-            f.write(f"LAYER 3: ITERATIVE FEATURES REFINEMENT\n")
+            f.write("LAYER 3: ITERATIVE FEATURES REFINEMENT\n")
             f.write(f"{'='*80}\n\n")
             
             refinement_data = results['pipeline_stages']['layer3_refinement']
@@ -245,7 +244,7 @@ def generate_detailed_logs(num_scenes=3):
             f.write(f"  Converged: {refinement_data['converged']}\n")
             if refinement_data.get('convergence_iteration'):
                 f.write(f"  Convergence at iteration: {refinement_data['convergence_iteration']}\n")
-            f.write(f"\n")
+            f.write("\n")
             
             # Log each refinement iteration
             for iter_num, iteration in enumerate(refinement_data['iterations'], 1):
@@ -254,24 +253,24 @@ def generate_detailed_logs(num_scenes=3):
                 f.write(f"  {'─'*60}\n\n")
                 
                 # Suggester output
-                f.write(f"    SuggesterAgent Output:\n")
+                f.write("    SuggesterAgent Output:\n")
                 f.write(f"      Suggestions: {iteration['suggestions']}\n\n")
                 
                 # Editor output
-                f.write(f"    EditorAgent Output:\n")
-                f.write(f"      Refined Caption:\n")
+                f.write("    EditorAgent Output:\n")
+                f.write("      Refined Caption:\n")
                 f.write(f"      {iteration['refined_caption']}\n\n")
                 
                 # Convergence info
                 if iteration.get('converged'):
-                    f.write(f"      ✓ Convergence achieved at this iteration\n\n")
+                    f.write("      ✓ Convergence achieved at this iteration\n\n")
             
-            f.write(f"\n  Final Refined Caption:\n")
+            f.write("\n  Final Refined Caption:\n")
             f.write(f"  {refinement_data['final_caption']}\n\n")
             
             # Log Layer 4: Caption Generation
             f.write(f"\n{'='*80}\n")
-            f.write(f"LAYER 4: CAPTION GENERATION\n")
+            f.write("LAYER 4: CAPTION GENERATION\n")
             f.write(f"{'='*80}\n\n")
             
             caption_output = results['pipeline_stages']['layer4_caption']
@@ -279,18 +278,18 @@ def generate_detailed_logs(num_scenes=3):
             
             # Final structured caption
             f.write(f"\n{'='*80}\n")
-            f.write(f"FINAL OUTPUT - STRUCTURED CAPTION\n")
+            f.write("FINAL OUTPUT - STRUCTURED CAPTION\n")
             f.write(f"{'='*80}\n\n")
             f.write(f"{results['structured_caption']}\n\n")
             
             # Metadata
             f.write(f"\n{'='*80}\n")
-            f.write(f"PIPELINE METADATA\n")
+            f.write("PIPELINE METADATA\n")
             f.write(f"{'='*80}\n\n")
             f.write(f"Refinement Converged: {results['refinement_metadata']['converged']}\n")
             f.write(f"Refinement Iterations: {results['refinement_metadata']['iterations']}\n")
             f.write(f"\n{'='*80}\n")
-            f.write(f"END OF LOG\n")
+            f.write("END OF LOG\n")
             f.write(f"{'='*80}\n")
         
         print(f"  ✓ Scene {scene_num} logged to: {log_file}")
@@ -300,54 +299,54 @@ def generate_detailed_logs(num_scenes=3):
     summary_file = output_dir / "SUMMARY.txt"
     with open(summary_file, 'w', encoding='utf-8') as f:
         f.write(f"{'='*80}\n")
-        f.write(f"PIPELINE LOGGING SUMMARY\n")
+        f.write("PIPELINE LOGGING SUMMARY\n")
         f.write(f"{'='*80}\n\n")
         f.write(f"Generated: {timestamp}\n")
         f.write(f"Scenes Processed: {num_scenes}\n")
-        f.write(f"Configuration: FULL (all cameras + LiDAR + annotations)\n\n")
-        f.write(f"Log Files:\n")
+        f.write("Configuration: FULL (all cameras + LiDAR + annotations)\n\n")
+        f.write("Log Files:\n")
         for i in range(1, num_scenes + 1):
             log_files = list(output_dir.glob(f"scene_{i}_*.log"))
             if log_files:
                 f.write(f"  Scene {i}: {log_files[0].name}\n")
-        f.write(f"\nAssets Directories:\n")
+        f.write("\nAssets Directories:\n")
         for i in range(1, num_scenes + 1):
             asset_dirs = list(output_dir.glob(f"scene_{i}_*_assets"))
             if asset_dirs:
                 f.write(f"  Scene {i}: {asset_dirs[0].name}/\n")
-                f.write(f"    - 6 camera images (CAM_FRONT, CAM_BACK, etc.)\n")
-                f.write(f"    - 3 LiDAR BEV images (semantic, height, density)\n")
-                f.write(f"    - annotations.csv\n")
+                f.write("    - 6 camera images (CAM_FRONT, CAM_BACK, etc.)\n")
+                f.write("    - 3 LiDAR BEV images (semantic, height, density)\n")
+                f.write("    - annotations.csv\n")
         f.write(f"\n{'='*80}\n")
-        f.write(f"Pipeline Architecture:\n")
+        f.write("Pipeline Architecture:\n")
         f.write(f"{'='*80}\n\n")
-        f.write(f"Layer 1: Content Transformation\n")
-        f.write(f"  - CameraAgent: Processes all 6 camera images\n")
-        f.write(f"  - LiDARAgent: Processes point cloud with BEV visualization\n")
-        f.write(f"  - SceneGraphAgent: Processes object annotations\n")
-        f.write(f"  - CrossModalAgent: Coordinates information across modalities\n\n")
-        f.write(f"Layer 2: Seed Features Generation\n")
-        f.write(f"  - SeedFeatureAgent: Generates initial comprehensive caption\n\n")
-        f.write(f"Layer 3: Iterative Features Refinement\n")
-        f.write(f"  - SuggesterAgent: Identifies improvement areas\n")
-        f.write(f"  - EditorAgent: Refines caption based on suggestions\n")
-        f.write(f"  - IterativeRefinementController: Manages refinement process\n\n")
-        f.write(f"Layer 4: Caption Generation\n")
-        f.write(f"  - CaptionGenerator: Creates final structured caption\n\n")
+        f.write("Layer 1: Content Transformation\n")
+        f.write("  - CameraAgent: Processes all 6 camera images\n")
+        f.write("  - LiDARAgent: Processes point cloud with BEV visualization\n")
+        f.write("  - SceneGraphAgent: Processes object annotations\n")
+        f.write("  - CrossModalAgent: Coordinates information across modalities\n\n")
+        f.write("Layer 2: Seed Features Generation\n")
+        f.write("  - SeedFeatureAgent: Generates initial comprehensive caption\n\n")
+        f.write("Layer 3: Iterative Features Refinement\n")
+        f.write("  - SuggesterAgent: Identifies improvement areas\n")
+        f.write("  - EditorAgent: Refines caption based on suggestions\n")
+        f.write("  - IterativeRefinementController: Manages refinement process\n\n")
+        f.write("Layer 4: Caption Generation\n")
+        f.write("  - CaptionGenerator: Creates final structured caption\n\n")
         f.write(f"{'='*80}\n")
     
     print(f"\n{'='*80}")
-    print(f"LOGGING COMPLETE")
+    print("LOGGING COMPLETE")
     print(f"{'='*80}\n")
     print(f"All logs saved to: {output_dir}")
     print(f"Summary: {summary_file}")
-    print(f"\nYou can now use these logs to create documentation/PDF with:")
-    print(f"  - Complete agent outputs at each layer")
-    print(f"  - Iterative refinement process")
-    print(f"  - Final structured captions")
-    print(f"  - Camera images for each scene")
-    print(f"  - LiDAR BEV visualizations")
-    print(f"  - Object annotations (CSV)")
+    print("\nYou can now use these logs to create documentation/PDF with:")
+    print("  - Complete agent outputs at each layer")
+    print("  - Iterative refinement process")
+    print("  - Final structured captions")
+    print("  - Camera images for each scene")
+    print("  - LiDAR BEV visualizations")
+    print("  - Object annotations (CSV)")
     print(f"\n{'='*80}\n")
 
 

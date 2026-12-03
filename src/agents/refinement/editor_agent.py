@@ -1,4 +1,4 @@
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 import json
 from agents import BaseAgent
 from pydantic import BaseModel, Field

@@ -3,12 +3,11 @@ Scene Graph Agent with True Hierarchical Scene Graph Structure
 Builds tree-based scene graphs from object annotations using Pydantic
 """
 
-from typing import Any, Dict, Optional, List, Literal
+from typing import Any, Dict, Optional, List
 from agents import BaseAgent
 import numpy as np
 import json
 from pydantic import BaseModel, Field
-from collections import defaultdict
 
 
 # ============================================================================
@@ -432,14 +431,14 @@ Create a complete scene graph with all hierarchical levels filled."""
         
         # Environment
         env = scene_graph.environment
-        lines.append(f"Environment:")
+        lines.append("Environment:")
         lines.append(f"  - Lighting: {env.lighting}")
         lines.append(f"  - Weather: {env.weather}")
         lines.append(f"  - Location: {env.location_type}\n")
         
         # Road structure
         road = scene_graph.road_structure
-        lines.append(f"Road Structure:")
+        lines.append("Road Structure:")
         lines.append(f"  - Type: {road.road_type}")
         lines.append(f"  - Lanes: {road.lanes.lane_count} {road.lanes.lane_type} lanes")
         lines.append(f"  - Ego position: {road.lanes.ego_lane_position} lane")
@@ -448,7 +447,7 @@ Create a complete scene graph with all hierarchical levels filled."""
         
         # Traffic participants
         traffic = scene_graph.traffic_participants
-        lines.append(f"Traffic Participants:")
+        lines.append("Traffic Participants:")
         lines.append(f"  - Vehicles: {len(traffic.vehicles)}")
         lines.append(f"  - Cyclists: {len(traffic.cyclists)}")
         lines.append(f"  - Vulnerable road users: {len(traffic.vulnerable_road_users)}\n")
@@ -465,7 +464,7 @@ Create a complete scene graph with all hierarchical levels filled."""
         total_static = (len(infra.barriers) + len(infra.traffic_cones) + 
                        len(infra.construction) + len(infra.other))
         if total_static > 0:
-            lines.append(f"Static Infrastructure:")
+            lines.append("Static Infrastructure:")
             if infra.barriers:
                 lines.append(f"  - Barriers: {len(infra.barriers)}")
             if infra.traffic_cones:
@@ -475,7 +474,7 @@ Create a complete scene graph with all hierarchical levels filled."""
         
         # Spatial zones
         if scene_graph.spatial_zones:
-            lines.append(f"Spatial Zones:")
+            lines.append("Spatial Zones:")
             for zone in scene_graph.spatial_zones:
                 if zone.objects:
                     lines.append(f"  - {zone.zone_name}: {len(zone.objects)} objects "
@@ -483,7 +482,7 @@ Create a complete scene graph with all hierarchical levels filled."""
         
         # Safety critical
         if scene_graph.safety_critical_elements:
-            lines.append(f"\nSafety Critical Elements:")
+            lines.append("\nSafety Critical Elements:")
             for element in scene_graph.safety_critical_elements:
                 lines.append(f"  - {element}")
         

@@ -175,7 +175,7 @@ class IterativeRefinementController:
             lines.append(f"  - Changes made: {len(it.changes_made)}")
             
             if not it.has_suggestions:
-                lines.append(f"  - ✓ CONVERGED")
+                lines.append("  - ✓ CONVERGED")
         
         lines.append(f"{'='*80}")
         

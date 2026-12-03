@@ -4,7 +4,6 @@ Exports camera images, LiDAR BEV visualizations, and annotations for a specific 
 """
 
 import sys
-import numpy as np
 import pandas as pd
 from pathlib import Path
 from PIL import Image
@@ -113,7 +112,7 @@ def export_sample_data(sample_token: str, output_dir: str):
     for cam_name in sample_data['camera_names']:
         print(f"  - {cam_name}")
     
-    print(f"\nLiDAR Data:")
+    print("\nLiDAR Data:")
     print(f"  Total points: {len(point_cloud)}")
     print(f"  Ground points: {len(ground_points)}")
     print(f"  Object points: {len(object_points)}")

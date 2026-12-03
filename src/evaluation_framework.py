@@ -4,7 +4,6 @@ Evaluates all modality combinations and generates detailed CSV results
 """
 
 import re
-import json
 import pandas as pd
 import numpy as np
 from typing import List, Dict, Any, Optional
@@ -350,7 +349,7 @@ class ComprehensiveMQAEvaluator:
         print("nuScenes-MQA EVALUATION RESULTS")
         print("="*80)
         
-        print(f"\nOverall Performance:")
+        print("\nOverall Performance:")
         print(f"  Total Questions: {metrics.total_questions}")
         print(f"  Correct Answers: {metrics.correct_answers}")
         print(f"  Overall Accuracy: {metrics.overall_accuracy:.2%}")
@@ -358,14 +357,14 @@ class ComprehensiveMQAEvaluator:
         print(f"  Object Accuracy: {metrics.object_accuracy:.2%}")
         
         if metrics.per_question_type:
-            print(f"\nPer Question Type:")
+            print("\nPer Question Type:")
             print(f"{'Question Type':<50} {'Accuracy':<12} {'Count':<8}")
             print("-"*70)
             for qtype, qmetrics in sorted(metrics.per_question_type.items()):
                 print(f"{qtype:<50} {qmetrics['accuracy']:<12.2%} {qmetrics['num_questions']:<8}")
         
         if metrics.per_tag_accuracy:
-            print(f"\nPer Tag Performance (Top 20):")
+            print("\nPer Tag Performance (Top 20):")
             print(f"{'Tag':<40} {'Accuracy':<12} {'Count':<8}")
             print("-"*60)
             sorted_tags = sorted(metrics.per_tag_accuracy.items(), 
@@ -639,7 +638,7 @@ class ComprehensiveMQARunner:
         print(f"{'='*80}")
         
         # Debug: Print first few rows
-        print(f"\nDataFrame info:")
+        print("\nDataFrame info:")
         print(f"  Rows: {len(results_df)}")
         print(f"  Columns: {list(results_df.columns)}")
         if 'config_name' in results_df.columns:
@@ -765,7 +764,7 @@ def main():
     runner.analyze_results(results_df)
     
     print(f"\n{'='*80}")
-    print(f"Evaluation complete!")
+    print("Evaluation complete!")
     print(f"Results saved to: {output_csv}")
     print(f"Total rows in CSV: {len(results_df)}")
     print(f"{'='*80}\n")

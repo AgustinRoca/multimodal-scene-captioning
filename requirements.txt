@@ -1,10 +1,15 @@
-openai
-numpy
-pillow
-nuscenes-devkit
-scikit-learn
-python-dotenv
-tqdm
-pandas
-networkx
-seaborn
+# Pinned to versions available in December 2025, when this was last run, and
+# resolved for Python 3.10 (the version it was developed on). nuscenes-devkit 1.2.0 requires numpy < 2.
+matplotlib==3.10.8
+networkx==3.4.2
+numpy==1.26.4
+nuscenes-devkit==1.2.0
+openai==2.11.0
+opencv-python-headless==4.11.0.86
+pandas==2.3.3
+pillow==12.0.0
+pydantic==2.12.5
+python-dotenv==1.2.1
+scikit-learn==1.7.2
+seaborn==0.13.2
+tqdm==4.67.1

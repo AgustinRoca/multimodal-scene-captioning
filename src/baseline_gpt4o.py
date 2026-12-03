@@ -6,7 +6,6 @@ Two-step process for fair comparison with agentic pipeline:
 """
 
 import os
-import sys
 import base64
 import io
 import pandas as pd
@@ -533,13 +532,13 @@ def run_baseline_evaluation(
     print("BASELINE GPT-4o EVALUATION RESULTS")
     print("="*80)
     
-    print(f"\nOverall Performance:")
+    print("\nOverall Performance:")
     print(f"  Total Questions: {len(results_df)}")
     print(f"  Exact Match Accuracy: {results_df['exact_match'].mean():.2%}")
     print(f"  Count Accuracy: {results_df['count_match'].mean():.2%}")
     print(f"  Object Accuracy: {results_df['object_match'].mean():.2%}")
     
-    print(f"\nPer Question Type:")
+    print("\nPer Question Type:")
     for qtype, group in results_df.groupby('question_type'):
         print(f"  {qtype}:")
         print(f"    Count: {len(group)}")

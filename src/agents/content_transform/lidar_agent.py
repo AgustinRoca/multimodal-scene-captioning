@@ -623,7 +623,6 @@ Output valid JSON only."""
                        cv2.FONT_HERSHEY_SIMPLEX, 0.4, (150, 150, 150), 1)
         
         # Add cardinal directions
-        text_offset = int(res * 0.45)
         cv2.putText(visualization_map, "FRONT", (center - 25, 20),
                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 200, 200), 2)
         cv2.putText(visualization_map, "BACK", (center - 20, res - 10),
@@ -728,14 +727,14 @@ Output valid JSON only."""
         # Nearest object
         if semantic_features['nearest_object']:
             nearest = semantic_features['nearest_object']
-            report_lines.append(f"\nNearest Object:")
+            report_lines.append("\nNearest Object:")
             report_lines.append(f"  - Type: {nearest.category}")
             report_lines.append(f"  - Distance: {nearest.distance:.1f}m")
             report_lines.append(f"  - Direction: {nearest.direction}")
         
         # Scene characteristics
         scene = semantic_features['scene_characteristics']
-        report_lines.append(f"\nScene Characteristics:")
+        report_lines.append("\nScene Characteristics:")
         report_lines.append(f"  - Traffic density: {scene['traffic_density']}")
         report_lines.append(f"  - Object point ratio: {scene['object_point_ratio']:.2%}")
         

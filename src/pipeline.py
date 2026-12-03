@@ -3,7 +3,17 @@ from dataclasses import dataclass
 import numpy as np
 from openai import AzureOpenAI
 
-from agents import *
+from agents import (
+    CameraAgent,
+    CaptionGenerator,
+    CrossModalAgent,
+    EditorAgent,
+    IterativeRefinementController,
+    LiDARAgent,
+    SceneGraphAgent,
+    SeedFeatureAgent,
+    SuggesterAgent,
+)
 
 # ============================================================================
 # Configuration

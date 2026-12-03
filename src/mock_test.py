@@ -13,7 +13,8 @@ MODALITY_CONFIG = ModalityConfig(
     camera_indices=[0, 1, 2, 3, 4, 5] # front, front_left, front_right, rear, rear_left, rear_right
 )
 
-USE_MOCK = False
+# Set USE_MOCK=1 to run on built-in mock data instead of nuScenes.
+USE_MOCK = os.getenv("USE_MOCK", "0") == "1"
 
 # Setup
 config = ModelConfig(

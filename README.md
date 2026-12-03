@@ -1,153 +1,96 @@
-# nuScenes Semantic Captioning System - Setup Guide
+# Multimodal Scene Captioning
 
-## Overview
+An agentic pipeline that writes semantic captions for nuScenes driving scenes from camera, LiDAR and annotation inputs, and evaluates them on nuScenes-MQA question answering. The design is inspired by AgentInstruct (Mitra et al., 2024).
 
-This system implements an agentic pipeline for generating high-quality semantic captions for nuScenes driving scenes, inspired by the AgentInstruct paper (Mitra et al., 2024).
+**Demo:** `docs/index.html` walks through three scenes layer by layer. It shows the sensor inputs, every agent's output and the final caption.
+
+**Status:** finished project (December 2025).
 
 ## Architecture
 
-The pipeline consists of 4 layers:
+The pipeline has four layers:
 
-1. **Content Transformation Flow**: Parallel agents process multi-modal inputs
-   - CameraAgent: Vision-Language Model for camera images
-   - LiDARAgent: Processes 3D point clouds
-   - SceneGraphAgent: Converts annotations to structured scene graphs
-   - CrossModalAgent: Facilitates information exchange
+1. **Content transformation:** parallel agents turn each modality into text.
+   - `CameraAgent`: a vision-language model on the six camera images
+   - `LiDARAgent`: processes the 3D point cloud into bird's-eye-view summaries
+   - `SceneGraphAgent`: converts annotations into a structured scene graph
+   - `CrossModalAgent`: exchanges information between modalities
+2. **Seed feature generation:** several LLM agents extract features, each focused on one aspect: objects, spatial relations, dynamics, safety or scene structure.
+3. **Feature refinement:** a suggester agent and an editor agent iterate on the features.
+4. **Caption generation:** produces a structured JSON caption and answers nuScenes-MQA questions from it.
 
-2. **Seed Features Generation**: Multiple LLM agents extract features focusing on different aspects (objects, spatial relations, dynamics, safety, scene structure)
+## Setup
 
-3. **Features Refinement**: Suggester + Editor agents refine the features
+### 1. Python environment
 
-4. **Caption Generation**: Produces structured JSON captions and answers nuScenes-MQA questions
-
-## Installation
-
-### 1. Prerequisites
-
-```bash
-# Tested with Python 3.10.12
-
-# Create virtual environment
-python -m venv captioning_env
-source captioning_env/bin/activate  # On Windows: captioning_env\Scripts\activate
-```
-
-### 2. Install Dependencies
+Use Python 3.10.
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 3. nuScenes Dataset
+### 2. Data
 
-1. Download nuScenes dataset from [nuScenes website](https://www.nuscenes.org/download). A free account is required.
-2. Download v1.0-mini (10 scenes, ~3.5GB) for testing or full v1.0-trainval (850 scenes, ~365GB)
-3. Extract to a directory, e.g., `data/nuscenes/`
+- **nuScenes:** download from [nuscenes.org](https://www.nuscenes.org/download). A free account is needed. `v1.0-mini` (10 scenes, about 3.5 GB) is enough to try the pipeline. Extract it to `data/nuscenes/`.
+- **nuScenes-MQA:** download the annotations linked from [turingmotors/NuScenes-MQA](https://gh.ali360.cloudns.ch/turingmotors/NuScenes-MQA) and put `df_train_mqa.csv` in `data/nuscenes-mqa/`.
 
-Directory structure should be:
 ```
-data/nuscenes/
-├── v1.0-mini/
-│   ├── samples/
-│   ├── sweeps/
-│   ├── maps/
-│   └── v1.0-mini/
-└── v1.0-trainval/ (optional)
+data/
+├── nuscenes/v1.0-mini/      # samples/, sweeps/, maps/, v1.0-mini/
+└── nuscenes-mqa/df_train_mqa.csv
 ```
 
-### 4. Azure OpenAI Setup
+### 3. Azure OpenAI
 
-1. **Get Azure OpenAI Access**:
-   - Sign up for [Azure for Students](https://azure.microsoft.com/en-us/free/students/)
-   - Or use regular Azure account
-
-2. **Create Azure OpenAI Resource**:
-   ```bash
-   # In Azure Portal:
-   # 1. Create Resource > Azure OpenAI
-   # 2. Note down: Endpoint URL and API Key
-   # 3. Deploy models: gpt-4o-mini (for testing) and optionally gpt-4o
-   ```
-
-3. **Configure Environment Variables**:
-   
-   Create `.env` file:
-   ```bash
-   AZURE_OPENAI_API_KEY=your_api_key_here
-   AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com/
-   AZURE_OPENAI_API_VERSION=2025-01-01-preview
-   
-   NUSCENES_DATAROOT=data/nuscenes/v1.0-mini
-   NUSCENES_VERSION=v1.0-mini
-   ```
-
-## Quick Start
-
-### 1. Test with Mock Data (No nuScenes Required)
-
-1. Ensure `USE_MOCK` is set to `True` in `src/mock_test.py`
-2. Run the script:
-```bash
-python src/mock_test.py
-```
-
-## 2. Test with Real nuScenes Data
-
-1. Change `USE_MOCK` to `False` in `src/mock_test.py`
-2. Run the script:
-```bash
-python src/mock_test.py
-```
-
-### 3. Run Ablation Study
+The agents call Azure OpenAI. Deploy `gpt-4o-mini`, and optionally `gpt-4o`, then:
 
 ```bash
-python src/evaluation_framework.py
+cp .env.example .env   # fill in your endpoint and key
 ```
 
-## Cost Estimation (Azure OpenAI)
+## Usage
 
-Using **gpt-4o-mini** for testing:
-- Input: ~$0.15 per 1M tokens
-- Output: ~$0.60 per 1M tokens
+All scripts are run from the repo root.
 
-**Estimated costs per scene** (6 cameras + LiDAR + annotations):
-- Layer 1 (5 agents): ~15K tokens input, ~2K tokens output ≈ $0.0034
-- Layer 2 (5 agents): ~5K tokens input, ~1K tokens output ≈ $0.0014
-- Layer 3 (2 agents): ~3K tokens input, ~1K tokens output ≈ $0.0011
-- Layer 4 (1 agent): ~2K tokens input, ~0.5K tokens output ≈ $0.0006
+| Command | What it does |
+| --- | --- |
+| `USE_MOCK=1 python src/mock_test.py` | Runs the pipeline once on built-in mock data. Needs Azure OpenAI, but not nuScenes. |
+| `python src/mock_test.py` | The same, on the first nuScenes sample |
+| `python src/evaluation_framework.py` | Ablation over modality combinations on nuScenes-MQA. Writes CSVs to `evaluation_results/`. |
+| `python src/baseline_gpt4o.py` | Plain GPT-4o baseline: caption first, then answer from the caption only |
+| `python src/graphs.py` | Plots and tables from the evaluation CSVs. Set the paths in `main()`. |
+| `python src/generate_detailed_logs.py` | Logs every agent's output for three scenes. Used for the demo in `docs/`. |
+| `python src/export_sample_data.py <sample_token> [out_dir]` | Exports one sample's images, LiDAR BEV renders and annotations |
 
-**Total per scene: ~$0.0065**
+## Cost
 
-With $100 credit, you can process approximately **15,000 scenes** using gpt-4o-mini!
+At gpt-4o-mini prices ($0.15 per 1M input tokens, $0.60 per 1M output tokens), one scene through all four layers costs about $0.0065:
 
-## Recommended Testing Strategy
+| Layer | Input tokens | Output tokens | Cost |
+| --- | --- | --- | --- |
+| 1. Content transformation (5 agents) | ~15K | ~2K | ~$0.0034 |
+| 2. Seed features (5 agents) | ~5K | ~1K | ~$0.0014 |
+| 3. Refinement (2 agents) | ~3K | ~1K | ~$0.0011 |
+| 4. Caption (1 agent) | ~2K | ~0.5K | ~$0.0006 |
 
-### Phase 1: Pipeline Development (Budget: $10)
-- Use gpt-4o-mini
-- Test with 5-10 scenes
-- Debug and refine pipeline
-- Verify outputs look reasonable
+## Project layout
 
-### Phase 2: Ablation Studies (Budget: $30)
-- Process 50-100 scenes
-- Test all modality configurations
-- Measure performance differences
-- Identify optimal configuration
-
-### Phase 3: Full Evaluation (Budget: $40)
-- Process 500-1000 scenes
-- Generate comprehensive captions
-- Evaluate against nuScenes-MQA
-- Compare with baselines
-
-### Phase 4: Final Production (Budget: $20)
-- Switch to gpt-4o for quality
-- Process selected challenging scenes
-- Generate final dataset release
+| Path | Contents |
+| --- | --- |
+| `src/agents/` | One module per agent, grouped by layer |
+| `src/pipeline.py` | Wires the layers together (`SemanticCaptioningPipeline`) |
+| `src/nuscenes_loader.py` | nuScenes and mock-data loading |
+| `docs/` | Static demo page and its assets |
+| `data/`, `evaluation_results/`, `exported_data/` | Local inputs and outputs, ignored by git |
 
 ## References
 
-- AgentInstruct Paper: Mitra et al., 2024
-- nuScenes Dataset: [nuscenes.org](https://www.nuscenes.org/)
-- Azure OpenAI: [docs.microsoft.com/azure/ai-services/openai](https://docs.microsoft.com/azure/ai-services/openai)
+- Mitra et al., 2024. *AgentInstruct: Toward Generative Teaching with Agentic Flows.*
+- Inoue et al., 2023. [*NuScenes-MQA: Integrated Evaluation of Captions and QA for Autonomous Driving Datasets using Markup Annotations.*](https://arxiv.org/abs/2312.06352)
+- [nuScenes dataset](https://www.nuscenes.org/)
+
+## License
+
+[MIT](LICENSE)
